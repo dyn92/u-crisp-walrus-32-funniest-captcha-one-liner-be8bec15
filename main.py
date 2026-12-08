@@ -7,6 +7,7 @@ Pure Python standard library, deterministic: the same line every run.
 """
 
 import os
+import sys
 
 LINE = (
     "Select all images with a traffic light. The robots finished in "
@@ -14,12 +15,35 @@ LINE = (
     "suspicious."
 )
 
+MAX_CHARS = 160
+OUTPUT_PATH = "/output/entry.txt"
 
-def main() -> None:
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+
+def validate(line: str) -> str | None:
+    """Return an error message when the line breaks the gate, else None."""
+    if not 1 <= len(line) <= MAX_CHARS:
+        return f"line is {len(line)} characters, must be 1-{MAX_CHARS}"
+    if line != line.strip() or not line.strip():
+        return "line must not be only whitespace"
+    if "\n" in line or "\r" in line:
+        return "line must be a single line"
+    return None
+
+
+def main() -> int:
+    error = validate(LINE)
+    if error is not None:
+        print(error, file=sys.stderr)
+        return 1
+
+    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
+    with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(LINE)
+
+    print(f"Wrote {len(LINE)} characters to {OUTPUT_PATH}:")
+    print(LINE)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
